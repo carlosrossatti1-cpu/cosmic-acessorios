@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cosmic Acessórios">
+<meta name="theme-color" content="#7c3aed">
+<title>✨ Cosmic Acessórios</title>
+
+<!-- Firebase compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --purple: #7c3aed;
+  --purple-dark: #5b21b6;
+  --purple-light: #ede9fe;
+  --gold: #f59e0b;
+  --gold-light: #fef3c7;
+  --green: #10b981;
+  --green-light: #d1fae5;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --blue: #3b82f6;
+  --blue-light: #dbeafe;
+  --dark: #0f0a1e;
+  --dark2: #1a1030;
+  --card: #ffffff;
+  --bg: #f5f3ff;
+  --text: #1e1b4b;
+  --text2: #6b7280;
+  --border: #e5e7eb;
+  --radius: 14px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 72px;
+}
+
+/* ─── SETUP SCREEN ─── */
+#setup-screen {
+  display: none;
+  position: fixed; inset: 0;
+  background: linear-gradient(160deg, var(--dark) 0%, #2d1b69 100%);
+  z-index: 999; overflow-y: auto;
+  padding: 24px 20px 40px;
+  color: white;
+}
+#setup-screen.active { display: block; }
+
+.setup-logo { text-align: center; margin-bottom: 28px; }
+.setup-logo .logo-icon { font-size: 3rem; margin-bottom: 8px; }
+.setup-logo h1 { font-size: 1.5rem; font-weight: 900; }
+.setup-logo h1 span { color: var(--gold); }
+.setup-logo p { font-size: 0.8rem; color: #c4b5fd; margin-top: 4px; }
+
+.setup-step {
+  background: rgba(255,255,255,0.07); border-radius: 14px;
+  padding: 16px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.12);
+}
+.setup-step-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.step-num {
+  display: inline-flex; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--gold); color: #000; font-size: 0.75rem; font-weight: 800;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.setup-step p { font-size: 0.8rem; color: #c4b5fd; line-height: 1.6; margin-bottom: 8px; }
+.setup-step code {
+  background: rgba(0,0,0,0.3); border-radius: 6px;
+  padding: 2px 8px; font-size: 0.75rem; display: inline-block;
+  border: 1px solid rgba(255,255,255,0.15); word-break: break-all; color: #fde68a;
+}
+.setup-inp {
+  width: 100%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 10px; padding: 12px 14px; color: white; font-size: 0.88rem;
+  font-family: inherit; margin-top: 6px;
+}
+.setup-inp::placeholder { color: rgba(255,255,255,0.4); }
+.setup-inp:focus { outline: none; border-color: var(--gold); }
+
+.btn-setup {
+  width: 100%; padding: 14px; background: linear-gradient(135deg, var(--purple), var(--gold));
+  border: none; border-radius: 12px; color: white; font-size: 1rem; font-weight: 700;
+  cursor: pointer; margin-top: 20px; letter-spacing: 0.5px;
+}
+.setup-tip {
+  background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3);
+  border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+  font-size: 0.75rem; color: #fde68a; line-height: 1.5;
+}
+
+/* ─── LOGIN SCREEN ─── */
+#login-screen {
+  display: none; position: fixed; inset: 0;
+  background: linear-gradient(160deg, var(--dark) 0%, #2d1b69 100%);
+  z-index: 998; align-items: center; justify-content: center; padding: 24px;
+  color: white;
+}
+#login-screen.active { display: flex; flex-direction: column; }
+
+.login-logo { text-align: center; margin-bottom: 40px; }
+.login-logo .logo-big { font-size: 4rem; margin-bottom: 12px; }
+.login-logo h1 { font-size: 1.8rem; font-weight: 900; color: white; }
+.login-logo h1 span { color: var(--gold); }
+.login-logo p { font-size: 0.85rem; color: #c4b5fd; margin-top: 6px; }
+
+.login-card {
+  width: 100%; max-width: 380px; background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 28px;
+}
+.login-card label { display: block; font-size: 0.8rem; color: #c4b5fd; margin-bottom: 6px; font-weight: 600; }
+.login-inp {
+  width: 100%; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 10px; padding: 14px 16px; color: white; font-size: 1rem;
+  font-family: inherit; margin-bottom: 16px;
+}
+.login-inp:focus { outline: none; border-color: var(--gold); }
+.btn-login {
+  width: 100%; padding: 15px; background: linear-gradient(135deg, var(--purple), #9333ea);
+  border: none; border-radius: 12px; color: white; font-size: 1rem; font-weight: 700;
+  cursor: pointer; transition: opacity 0.2s;
+}
+.btn-login:active { opacity: 0.85; }
+.login-error {
+  background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.4);
+  border-radius: 8px; padding: 10px 12px; margin-bottom: 14px;
+  font-size: 0.82rem; color: #fca5a5; display: none;
+}
+.login-error.show { display: block; }
+.login-btn-setup {
+  background: none; border: none; color: #c4b5fd; font-size: 0.78rem;
+  cursor: pointer; margin-top: 16px; text-decoration: underline;
+}
+
+/* ─── TOP BAR ─── */
+#topbar {
+  position: fixed; top: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+  background: linear-gradient(135deg, var(--dark), #2d1b69);
+  padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+  z-index: 100; color: white;
+}
+.topbar-logo { display: flex; align-items: center; gap: 8px; }
+.topbar-logo span { font-size: 1.4rem; }
+.topbar-logo h2 { font-size: 1rem; font-weight: 800; }
+.topbar-logo h2 em { color: var(--gold); font-style: normal; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-date { font-size: 0.72rem; color: #c4b5fd; }
+.btn-logout {
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px; padding: 4px 10px; color: white; font-size: 0.75rem; cursor: pointer;
+}
+
+/* ─── MAIN ─── */
+#app { display: none; padding-top: 58px; }
+#app.active { display: block; }
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+  background: white; border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(5, 1fr); z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 8px 4px; border: none; background: none; cursor: pointer;
+  color: var(--text2); transition: color 0.15s; gap: 2px;
+}
+.nav-btn.active { color: var(--purple); }
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-btn span { font-size: 0.6rem; font-weight: 600; }
+
+/* ─── PAGES ─── */
+.page { display: none; padding: 16px; }
+.page.active { display: block; }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--card); border-radius: var(--radius); padding: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07); margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+.card-title {
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text2); font-weight: 700; margin-bottom: 4px;
+}
+.card-val { font-size: 1.6rem; font-weight: 800; color: var(--text); }
+.card-val.green { color: var(--green); }
+.card-val.gold { color: var(--gold); }
+.card-val.purple { color: var(--purple); }
+.card-sub { font-size: 0.72rem; color: var(--text2); margin-top: 2px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+/* ─── SECTION HEADER ─── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+}
+.section-title { font-size: 1rem; font-weight: 800; color: var(--text); }
+
+/* ─── BUTTONS ─── */
+.btn {
+  padding: 10px 16px; border-radius: 10px; border: none; font-size: 0.85rem;
+  font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+}
+.btn:active { opacity: 0.8; }
+.btn-primary { background: var(--purple); color: white; }
+.btn-gold { background: var(--gold); color: white; }
+.btn-green { background: var(--green); color: white; }
+.btn-red { background: var(--red); color: white; }
+.btn-outline { background: none; border: 1.5px solid var(--purple); color: var(--purple); }
+.btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+.btn-icon { display: flex; align-items: center; gap: 6px; }
+
+/* ─── PRODUCT ITEM ─── */
+.product-item {
+  background: var(--card); border-radius: 12px; padding: 14px;
+  border: 1px solid var(--border); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px;
+}
+.product-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--purple-light); display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; flex-shrink: 0;
+}
+.product-info { flex: 1; min-width: 0; }
+.product-name { font-weight: 700; font-size: 0.88rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.product-cat { font-size: 0.72rem; color: var(--text2); margin-top: 2px; }
+.product-prices { display: flex; gap: 10px; margin-top: 4px; }
+.product-price { font-size: 0.75rem; }
+.product-price span { font-weight: 700; }
+.product-price .custo { color: var(--text2); }
+.product-price .venda { color: var(--green); }
+.product-right { text-align: right; flex-shrink: 0; }
+.stock-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 32px; height: 28px; border-radius: 8px; font-size: 0.82rem;
+  font-weight: 800; padding: 0 8px;
+}
+.stock-badge.ok { background: var(--green-light); color: var(--green); }
+.stock-badge.low { background: var(--gold-light); color: #d97706; }
+.stock-badge.zero { background: var(--red-light); color: var(--red); }
+.product-actions { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+
+/* ─── SALE ITEM ─── */
+.sale-item {
+  background: var(--card); border-radius: 12px; padding: 14px;
+  border: 1px solid var(--border); margin-bottom: 8px;
+}
+.sale-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.sale-cliente { font-weight: 700; font-size: 0.9rem; }
+.sale-data { font-size: 0.72rem; color: var(--text2); }
+.sale-total { font-size: 1rem; font-weight: 800; color: var(--green); }
+.sale-lucro { font-size: 0.72rem; color: var(--purple); font-weight: 600; }
+.sale-items-list { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.sale-product-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text2); padding: 2px 0; }
+.sale-pagamento {
+  display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem;
+  font-weight: 600; margin-top: 6px;
+  background: var(--purple-light); color: var(--purple);
+}
+
+/* ─── CLIENTE ITEM ─── */
+.cliente-item {
+  background: var(--card); border-radius: 12px; padding: 14px;
+  border: 1px solid var(--border); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px;
+}
+.cliente-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), #9333ea);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 1.2rem; font-weight: 800; flex-shrink: 0;
+}
+.cliente-info { flex: 1; min-width: 0; }
+.cliente-nome { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cliente-tel { font-size: 0.75rem; color: var(--text2); margin-top: 2px; }
+.cliente-gasto { font-size: 0.75rem; color: var(--green); font-weight: 700; margin-top: 2px; }
+.cliente-actions { flex-shrink: 0; display: flex; gap: 6px; }
+
+/* ─── MODAL ─── */
+.modal-bg {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  z-index: 200; align-items: flex-end; justify-content: center;
+}
+.modal-bg.active { display: flex; }
+.modal {
+  background: white; border-radius: 20px 20px 0 0; padding: 20px 20px 40px;
+  width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 16px; }
+.modal-handle {
+  width: 36px; height: 4px; background: var(--border); border-radius: 2px;
+  margin: 0 auto 16px;
+}
+
+.inp-group { margin-bottom: 14px; }
+.inp-label { font-size: 0.8rem; font-weight: 600; color: var(--text2); margin-bottom: 6px; display: block; }
+.inp {
+  width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+  font-size: 0.9rem; font-family: inherit; color: var(--text);
+  background: var(--bg); transition: border-color 0.15s;
+}
+.inp:focus { outline: none; border-color: var(--purple); }
+select.inp { cursor: pointer; }
+
+.inp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.inp-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+/* ─── SEARCH ─── */
+.search-box {
+  display: flex; align-items: center; gap: 8px; background: white;
+  border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.search-box svg { color: var(--text2); flex-shrink: 0; }
+.search-box input {
+  border: none; background: none; font-size: 0.88rem; flex: 1; outline: none; color: var(--text);
+}
+
+/* ─── FILTER CHIPS ─── */
+.filter-chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+.filter-chips::-webkit-scrollbar { display: none; }
+.chip {
+  white-space: nowrap; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem;
+  font-weight: 600; cursor: pointer; border: 1.5px solid var(--border);
+  background: white; color: var(--text2); transition: all 0.15s;
+}
+.chip.active { background: var(--purple); color: white; border-color: var(--purple); }
+
+/* ─── VENDA BUILDER ─── */
+.venda-item-row {
+  display: flex; align-items: center; gap: 8px; background: var(--purple-light);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+}
+.venda-item-name { flex: 1; font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.qty-controls { display: flex; align-items: center; gap: 6px; }
+.qty-btn {
+  width: 28px; height: 28px; border-radius: 50%; border: none; cursor: pointer;
+  font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.qty-btn.minus { background: white; color: var(--red); }
+.qty-btn.plus { background: var(--purple); color: white; }
+.qty-num { font-size: 0.9rem; font-weight: 800; min-width: 20px; text-align: center; }
+.venda-item-total { font-size: 0.85rem; font-weight: 700; color: var(--green); min-width: 60px; text-align: right; }
+.remove-item { background: none; border: none; color: var(--red); cursor: pointer; font-size: 1.1rem; }
+
+.venda-total-bar {
+  background: linear-gradient(135deg, var(--dark), #2d1b69);
+  border-radius: 12px; padding: 14px 16px; color: white;
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+}
+.venda-total-label { font-size: 0.8rem; color: #c4b5fd; }
+.venda-total-val { font-size: 1.4rem; font-weight: 900; }
+.venda-lucro-val { font-size: 0.8rem; color: #6ee7b7; margin-top: 2px; }
+
+/* ─── TOAST ─── */
+#toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #1e1b4b; color: white; padding: 12px 20px; border-radius: 12px;
+  font-size: 0.85rem; font-weight: 600; z-index: 500; opacity: 0;
+  transition: all 0.25s; pointer-events: none; white-space: nowrap;
+  max-width: 90%;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ─── EMPTY STATE ─── */
+.empty-state {
+  text-align: center; padding: 40px 20px; color: var(--text2);
+}
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+.empty-state p { font-size: 0.85rem; }
+
+/* ─── DASHBOARD ─── */
+.dash-banner {
+  background: linear-gradient(135deg, var(--dark), #2d1b69);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 14px; color: white;
+}
+.dash-banner h3 { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+.dash-banner p { font-size: 0.78rem; color: #c4b5fd; }
+.dash-big-val { font-size: 2rem; font-weight: 900; color: var(--gold); margin-top: 8px; }
+.dash-big-sub { font-size: 0.72rem; color: #c4b5fd; }
+
+.mini-card {
+  background: var(--card); border-radius: 12px; padding: 14px;
+  border: 1px solid var(--border); text-align: center;
+}
+.mini-card-icon { font-size: 1.5rem; margin-bottom: 6px; }
+.mini-card-val { font-size: 1.2rem; font-weight: 800; }
+.mini-card-label { font-size: 0.65rem; color: var(--text2); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.alert-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: var(--gold-light); border-radius: 10px; margin-bottom: 8px;
+  border: 1px solid #fde68a;
+}
+.alert-item .alert-icon { font-size: 1.1rem; }
+.alert-item p { font-size: 0.8rem; color: #92400e; }
+.alert-item p strong { font-weight: 700; }
+
+/* ─── RELATORIOS ─── */
+.periodo-tabs { display: flex; background: var(--border); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
+.periodo-tab {
+  flex: 1; text-align: center; padding: 7px; border-radius: 8px; font-size: 0.78rem;
+  font-weight: 600; cursor: pointer; color: var(--text2); transition: all 0.15s;
+}
+.periodo-tab.active { background: white; color: var(--purple); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+.chart-bar-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+.chart-bar-label { font-size: 0.78rem; width: 90px; color: var(--text2); flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart-bar-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 10px; overflow: hidden; }
+.chart-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--purple), #9333ea); transition: width 0.5s; }
+.chart-bar-val { font-size: 0.75rem; font-weight: 700; color: var(--text); min-width: 50px; text-align: right; }
+
+.tab-section { display: none; }
+.tab-section.active { display: block; }
+
+/* ─── LOADING ─── */
+.loading {
+  text-align: center; padding: 30px; color: var(--text2); font-size: 0.85rem;
+}
+
+/* ─── SCROLLABLE LIST ─── */
+.list-container { max-height: 70vh; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SETUP SCREEN -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="setup-screen">
+  <div class="setup-logo">
+    <div class="logo-icon">✨</div>
+    <h1>Cosmic <span>Acessórios</span></h1>
+    <p>Configuração inicial do sistema</p>
+  </div>
+
+  <div class="setup-step">
+    <div class="setup-step-title"><span class="step-num">1</span> Primeiro acesso</div>
+    <p>O sistema já está conectado ao banco de dados Firebase da <strong style="color:#fde68a">Cosmic Acessórios</strong>. Basta criar uma senha de acesso para você e sua esposa.</p>
+    <div class="setup-tip">🔒 Só quem tiver a senha consegue entrar no sistema.</div>
+  </div>
+
+  <div class="setup-step">
+    <div class="setup-step-title"><span class="step-num">2</span> Criar senha de acesso</div>
+    <p>Defina a senha que você e sua esposa usarão para entrar.</p>
+    <input class="setup-inp" id="s-senha" type="password" placeholder="Digite uma senha segura">
+    <input class="setup-inp" id="s-senha2" type="password" placeholder="Confirme a senha" style="margin-top:8px">
+    <div class="setup-tip">💡 Guarde bem essa senha! Para resetar, acesse o Firebase Console diretamente.</div>
+  </div>
+
+  <button class="btn-setup" onclick="iniciarSetup()">✨ Configurar e Entrar</button>
+  <p id="setup-error" style="color:#fca5a5;font-size:0.8rem;text-align:center;margin-top:12px;display:none"></p>
+  <div style="margin-top:16px;padding:12px;background:rgba(245,158,11,0.1);border-radius:12px;border:1px solid rgba(245,158,11,0.3)">
+    <div style="font-size:0.78rem;color:#fde68a;font-weight:700;margin-bottom:6px">📥 Já configurou? Importar dados da planilha</div>
+    <p style="font-size:0.72rem;color:#c4b5fd;margin-bottom:10px">Importa todos os 52 produtos e 15 clientes da planilha Use Cosmic diretamente para o Firebase.</p>
+    <button class="btn-setup" style="background:rgba(245,158,11,0.3);border:1px solid var(--gold)" onclick="importarDadosIniciais()">📥 Importar Produtos & Clientes</button>
+    <p id="import-status" style="font-size:0.75rem;text-align:center;margin-top:8px;display:none"></p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- LOGIN SCREEN -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-logo">
+    <div class="logo-big">✨</div>
+    <h1>Cosmic <span>Acessórios</span></h1>
+    <p>Sistema de Gestão</p>
+  </div>
+  <div class="login-card">
+    <div class="login-error" id="login-error">Senha incorreta. Tente novamente.</div>
+    <label>Senha de acesso</label>
+    <input class="login-inp" id="login-senha" type="password" placeholder="••••••••"
+           onkeydown="if(event.key==='Enter')fazerLogin()">
+    <button class="btn-login" onclick="fazerLogin()">Entrar →</button>
+    <div style="text-align:center">
+      <button class="login-btn-setup" onclick="showSetup()">Reconfigurar Firebase</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- APP -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="topbar">
+  <div class="topbar-logo">
+    <span>✨</span>
+    <h2>Cosmic <em>Acessórios</em></h2>
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-date" id="topbar-date"></span>
+    <button class="btn-logout" onclick="logout()">Sair</button>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- ── DASHBOARD ── -->
+  <div class="page active" id="page-dashboard">
+    <div class="dash-banner">
+      <h3>📊 Resumo do Mês</h3>
+      <p id="dash-periodo">Carregando...</p>
+      <div class="dash-big-val" id="dash-faturamento">R$ 0,00</div>
+      <div class="dash-big-sub">Faturamento total</div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:12px">
+      <div class="mini-card">
+        <div class="mini-card-icon">💰</div>
+        <div class="mini-card-val green" id="dash-lucro">R$0</div>
+        <div class="mini-card-label">Lucro</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-card-icon">🛍️</div>
+        <div class="mini-card-val purple" id="dash-nvendas">0</div>
+        <div class="mini-card-label">Vendas</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-card-icon">📦</div>
+        <div class="mini-card-val" id="dash-produtos">0</div>
+        <div class="mini-card-label">Produtos</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:12px">
+      <div class="card">
+        <div class="card-title">Ticket Médio</div>
+        <div class="card-val gold" id="dash-ticket">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Margem Média</div>
+        <div class="card-val purple" id="dash-margem">0%</div>
+      </div>
+    </div>
+
+    <!-- Alertas estoque -->
+    <div id="dash-alertas-section" style="display:none">
+      <div class="section-header">
+        <div class="section-title">⚠️ Estoque Baixo</div>
+      </div>
+      <div id="dash-alertas"></div>
+    </div>
+
+    <!-- Últimas vendas -->
+    <div class="section-header" style="margin-top:4px">
+      <div class="section-title">🕐 Últimas Vendas</div>
+    </div>
+    <div id="dash-ultimas-vendas">
+      <div class="empty-state"><div class="empty-icon">🛍️</div><p>Nenhuma venda ainda</p></div>
+    </div>
+  </div>
+
+  <!-- ── ESTOQUE ── -->
+  <div class="page" id="page-estoque">
+    <div class="section-header">
+      <div class="section-title">📦 Estoque</div>
+      <button class="btn btn-primary btn-sm btn-icon" onclick="abrirModalProduto()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
+        Produto
+      </button>
+    </div>
+
+    <div class="search-box">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+      <input type="search" placeholder="Buscar produto..." id="busca-estoque" oninput="filtrarProdutos()">
+    </div>
+
+    <div class="filter-chips" id="chips-categorias">
+      <div class="chip active" onclick="filtrarCategoria('todos', this)">Todos</div>
+    </div>
+
+    <div id="lista-produtos">
+      <div class="loading">Carregando produtos...</div>
+    </div>
+  </div>
+
+  <!-- ── VENDAS ── -->
+  <div class="page" id="page-vendas">
+    <div class="section-header">
+      <div class="section-title">🛍️ Vendas</div>
+      <button class="btn btn-green btn-sm btn-icon" onclick="abrirModalVenda()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
+        Nova Venda
+      </button>
+    </div>
+
+    <div class="filter-chips">
+      <div class="chip active" onclick="filtrarVendas('todos', this)">Todas</div>
+      <div class="chip" onclick="filtrarVendas('hoje', this)">Hoje</div>
+      <div class="chip" onclick="filtrarVendas('semana', this)">Esta Semana</div>
+      <div class="chip" onclick="filtrarVendas('mes', this)">Este Mês</div>
+    </div>
+
+    <div id="lista-vendas">
+      <div class="loading">Carregando vendas...</div>
+    </div>
+  </div>
+
+  <!-- ── CLIENTES ── -->
+  <div class="page" id="page-clientes">
+    <div class="section-header">
+      <div class="section-title">👥 Clientes</div>
+      <button class="btn btn-primary btn-sm btn-icon" onclick="abrirModalCliente()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
+        Cliente
+      </button>
+    </div>
+
+    <div class="search-box">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+      <input type="search" placeholder="Buscar cliente..." id="busca-clientes" oninput="filtrarClientes()">
+    </div>
+
+    <div id="lista-clientes">
+      <div class="loading">Carregando clientes...</div>
+    </div>
+  </div>
+
+  <!-- ── RELATÓRIOS ── -->
+  <div class="page" id="page-relatorios">
+    <div class="section-title" style="margin-bottom:14px">📈 Relatórios</div>
+
+    <div class="periodo-tabs">
+      <div class="periodo-tab active" onclick="setPeriodo('semana', this)">7 dias</div>
+      <div class="periodo-tab" onclick="setPeriodo('mes', this)">30 dias</div>
+      <div class="periodo-tab" onclick="setPeriodo('tudo', this)">Tudo</div>
+    </div>
+
+    <div class="dash-banner" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:0.75rem;color:#c4b5fd">Faturamento</div>
+          <div style="font-size:1.6rem;font-weight:900;color:var(--gold)" id="rel-faturamento">R$ 0,00</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:0.75rem;color:#c4b5fd">Lucro</div>
+          <div style="font-size:1.6rem;font-weight:900;color:#6ee7b7" id="rel-lucro">R$ 0,00</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between">
+        <div>
+          <div style="font-size:0.7rem;color:#c4b5fd">Custo total</div>
+          <div style="font-size:0.95rem;font-weight:700;color:#fca5a5" id="rel-custo">R$ 0,00</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:0.7rem;color:#c4b5fd">Margem</div>
+          <div style="font-size:0.95rem;font-weight:700;color:#c4b5fd" id="rel-margem">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px">
+      <div class="card-title" style="margin-bottom:12px">Formas de Pagamento</div>
+      <div id="rel-pagamentos"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Produtos Mais Vendidos</div>
+      <div id="rel-top-produtos">
+        <div class="empty-state" style="padding:16px"><p>Sem dados no período</p></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ─── BOTTOM NAV ─── -->
+<div class="bottom-nav" id="bottom-nav">
+  <button class="nav-btn active" onclick="navTo('dashboard', this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    <span>Início</span>
+  </button>
+  <button class="nav-btn" onclick="navTo('estoque', this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+    <span>Estoque</span>
+  </button>
+  <button class="nav-btn" onclick="navTo('vendas', this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+    <span>Vendas</span>
+  </button>
+  <button class="nav-btn" onclick="navTo('clientes', this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    <span>Clientes</span>
+  </button>
+  <button class="nav-btn" onclick="navTo('relatorios', this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+    <span>Relatórios</span>
+  </button>
+</div>
+
+<!-- ─── MODAL: PRODUTO ─── -->
+<div class="modal-bg" id="modal-produto">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-produto-title">📦 Novo Produto</div>
+    <div class="inp-row">
+      <div class="inp-group">
+        <label class="inp-label">Código</label>
+        <input class="inp" id="p-codigo" placeholder="CO0001">
+      </div>
+      <div class="inp-group">
+        <label class="inp-label">Cód. Fornecedor</label>
+        <input class="inp" id="p-cod-original" placeholder="159643">
+      </div>
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">Nome / Descrição *</label>
+      <input class="inp" id="p-nome" placeholder="Ex: Pulseira Cosmic Gold">
+    </div>
+    <div class="inp-row">
+      <div class="inp-group">
+        <label class="inp-label">Fornecedor</label>
+        <select class="inp" id="p-loja">
+          <option value="Talismã">Talismã</option>
+          <option value="Resiliência Bijoux">Resiliência Bijoux</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="inp-group">
+        <label class="inp-label">Categoria</label>
+        <input class="inp" id="p-categoria" placeholder="Anel, Pulseira, Colar...">
+      </div>
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">Emoji / Ícone</label>
+      <input class="inp" id="p-emoji" placeholder="💍" maxlength="4">
+    </div>
+    <div class="inp-row-3">
+      <div class="inp-group">
+        <label class="inp-label">Preço Original</label>
+        <input class="inp" id="p-preco-original" type="number" step="0.01" placeholder="0,00">
+      </div>
+      <div class="inp-group">
+        <label class="inp-label">Custo (R$) *</label>
+        <input class="inp" id="p-custo" type="number" step="0.01" placeholder="0,00">
+      </div>
+      <div class="inp-group">
+        <label class="inp-label">Venda (R$) *</label>
+        <input class="inp" id="p-preco" type="number" step="0.01" placeholder="0,00">
+      </div>
+    </div>
+    <div class="inp-row">
+      <div class="inp-group">
+        <label class="inp-label">Estoque Atual *</label>
+        <input class="inp" id="p-estoque" type="number" placeholder="0">
+      </div>
+      <div class="inp-group">
+        <label class="inp-label">Estoque Mínimo</label>
+        <input class="inp" id="p-estoque-min" type="number" placeholder="3">
+      </div>
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">Descrição (opcional)</label>
+      <input class="inp" id="p-descricao" placeholder="Detalhes do produto...">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-outline" style="flex:1" onclick="fecharModal('modal-produto')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2" onclick="salvarProduto()">Salvar Produto</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: VENDA ─── -->
+<div class="modal-bg" id="modal-venda">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🛍️ Nova Venda</div>
+
+    <div class="inp-group">
+      <label class="inp-label">Cliente</label>
+      <select class="inp" id="v-cliente">
+        <option value="">Selecionar cliente (opcional)</option>
+      </select>
+    </div>
+
+    <div class="inp-group">
+      <label class="inp-label">Adicionar Produto</label>
+      <div style="display:flex;gap:8px">
+        <select class="inp" id="v-produto-sel" style="flex:1">
+          <option value="">Escolher produto...</option>
+        </select>
+        <button class="btn btn-primary" onclick="adicionarItemVenda()" style="flex-shrink:0;padding:12px 14px">+</button>
+      </div>
+    </div>
+
+    <div id="venda-itens-lista" style="margin-bottom:12px"></div>
+
+    <div class="venda-total-bar" id="venda-total-bar" style="display:none">
+      <div>
+        <div class="venda-total-label">Total da Venda</div>
+        <div class="venda-total-val" id="v-total-val">R$ 0,00</div>
+        <div class="venda-lucro-val" id="v-lucro-val">Lucro: R$ 0,00</div>
+      </div>
+      <div style="text-align:right">
+        <div class="venda-total-label">Margem</div>
+        <div style="font-size:1.2rem;font-weight:800;color:var(--gold)" id="v-margem-val">0%</div>
+      </div>
+    </div>
+
+    <div class="inp-row">
+      <div class="inp-group">
+        <label class="inp-label">Forma de Pagamento</label>
+        <select class="inp" id="v-pagamento">
+          <option value="Pix">💲 Pix</option>
+          <option value="Dinheiro">💵 Dinheiro</option>
+          <option value="Cartão Débito">💳 Cartão Débito</option>
+          <option value="Cartão Crédito">💳 Cartão Crédito</option>
+          <option value="Fiado">🤝 Fiado</option>
+        </select>
+      </div>
+      <div class="inp-group">
+        <label class="inp-label">Status</label>
+        <select class="inp" id="v-status">
+          <option value="Pago">✅ Pago</option>
+          <option value="Pendente">⏳ Pendente</option>
+          <option value="Fiado">🤝 Fiado</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="inp-group">
+      <label class="inp-label">Desconto (R$)</label>
+      <input class="inp" id="v-desconto" type="number" step="0.01" placeholder="0,00" oninput="calcularTotalVenda()">
+    </div>
+
+    <div class="inp-group">
+      <label class="inp-label">Observação</label>
+      <input class="inp" id="v-obs" placeholder="Opcional...">
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-outline" style="flex:1" onclick="fecharModal('modal-venda')">Cancelar</button>
+      <button class="btn btn-green" style="flex:2" onclick="registrarVenda()">✓ Registrar Venda</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: CLIENTE ─── -->
+<div class="modal-bg" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-cliente-title">👤 Novo Cliente</div>
+    <div class="inp-group">
+      <label class="inp-label">Nome *</label>
+      <input class="inp" id="c-nome" placeholder="Nome completo">
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">Telefone / WhatsApp</label>
+      <input class="inp" id="c-telefone" placeholder="(11) 99999-9999" type="tel">
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">E-mail</label>
+      <input class="inp" id="c-email" placeholder="email@exemplo.com" type="email">
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">Observação</label>
+      <input class="inp" id="c-obs" placeholder="Ex: cliente VIP, preferência...">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-outline" style="flex:1" onclick="fecharModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2" onclick="salvarCliente()">Salvar Cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: DETALHE PRODUTO ─── -->
+<div class="modal-bg" id="modal-detalhe-produto">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="detalhe-produto-content"></div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-outline" style="flex:1" onclick="fecharModal('modal-detalhe-produto')">Fechar</button>
+      <button class="btn btn-primary" style="flex:1" id="btn-editar-produto">✏️ Editar</button>
+      <button class="btn btn-red btn-sm" id="btn-excluir-produto">🗑️</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// ESTADO GLOBAL
+// ════════════════════════════════════════════════════════
+let db = null;
+let produtosCache = {};
+let clientesCache = {};
+let vendasCache = {};
+let vendaItens = [];
+let editandoProdutoId = null;
+let editandoClienteId = null;
+let categoriaAtiva = 'todos';
+let filtroVenda = 'todos';
+let periodoRelatorio = 'semana';
+
+// ════════════════════════════════════════════════════════
+// FIREBASE & SETUP
+// ════════════════════════════════════════════════════════
+// ── Config Firebase embutida (cosmic-acessorios) ──
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAkyZ6jmVxk5tTGuSgPiCANfx49AxVksFk",
+  authDomain: "cosmic-acessorios.firebaseapp.com",
+  databaseURL: "https://cosmic-acessorios-default-rtdb.firebaseio.com",
+  projectId: "cosmic-acessorios",
+  storageBucket: "cosmic-acessorios.firebasestorage.app",
+  messagingSenderId: "20962003629",
+  appId: "1:20962003629:web:ad7868a6144ba9d1b59424"
+};
+
+function getConfig() { return FIREBASE_CONFIG; }
+function setConfig(cfg) {} // não precisa mais salvar
+
+function iniciarFirebase(cfg) {
+  try {
+    if (firebase.apps.length > 0) firebase.apps.forEach(a => a.delete());
+  } catch(e) {}
+  try {
+    firebase.initializeApp(cfg);
+    db = firebase.database();
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+async function iniciarSetup() {
+  const senha = document.getElementById('s-senha').value;
+  const senha2 = document.getElementById('s-senha2').value;
+  const errEl = document.getElementById('setup-error');
+
+  if (!senha || senha.length < 4) {
+    errEl.textContent = 'A senha deve ter ao menos 4 caracteres.';
+    errEl.style.display = 'block'; return;
+  }
+  if (senha !== senha2) {
+    errEl.textContent = 'As senhas não coincidem.';
+    errEl.style.display = 'block'; return;
+  }
+  try {
+    await db.ref('config/senha').set(senha);
+    errEl.style.display = 'none';
+    showToast('✅ Senha criada! Entrando...');
+    setTimeout(() => { document.getElementById('setup-screen').classList.remove('active'); showLogin(); }, 800);
+  } catch(e) {
+    errEl.textContent = 'Erro ao salvar: ' + e.message;
+    errEl.style.display = 'block';
+  }
+}
+
+function showSetup() {
+  document.getElementById('setup-screen').classList.add('active');
+  document.getElementById('login-screen').classList.remove('active');
+}
+
+// ════════════════════════════════════════════════════════
+// LOGIN
+// ════════════════════════════════════════════════════════
+function showLogin() {
+  document.getElementById('login-screen').classList.add('active');
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('bottom-nav').style.display = 'none';
+  document.getElementById('topbar').style.display = 'none';
+}
+
+async function fazerLogin() {
+  const senha = document.getElementById('login-senha').value;
+  const errEl = document.getElementById('login-error');
+  try {
+    const snap = await db.ref('config/senha').get();
+    if (snap.val() === senha) {
+      errEl.classList.remove('show');
+      sessionStorage.setItem('cosmic_logged', '1');
+      entrarApp();
+    } else {
+      errEl.classList.add('show');
+    }
+  } catch(e) {
+    errEl.textContent = 'Erro ao verificar senha. Verifique sua conexão.';
+    errEl.classList.add('show');
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('cosmic_logged');
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('bottom-nav').style.display = 'none';
+  document.getElementById('topbar').style.display = 'none';
+  document.getElementById('login-senha').value = '';
+  showLogin();
+}
+
+// ════════════════════════════════════════════════════════
+// INICIALIZAÇÃO DO APP
+// ════════════════════════════════════════════════════════
+function entrarApp() {
+  document.getElementById('login-screen').classList.remove('active');
+  document.getElementById('app').classList.add('active');
+  document.getElementById('bottom-nav').style.display = 'grid';
+  document.getElementById('topbar').style.display = 'flex';
+  atualizarData();
+  carregarTudo();
+}
+
+function atualizarData() {
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const hoje = new Date();
+  document.getElementById('topbar-date').textContent =
+    `${hoje.getDate()} ${meses[hoje.getMonth()]} ${hoje.getFullYear()}`;
+}
+
+function carregarTudo() {
+  carregarProdutos();
+  carregarClientes();
+  carregarVendas();
+}
+
+// ════════════════════════════════════════════════════════
+// NAVEGAÇÃO
+// ════════════════════════════════════════════════════════
+function navTo(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  btn.classList.add('active');
+  if (page === 'relatorios') renderRelatorios();
+}
+
+// ════════════════════════════════════════════════════════
+// PRODUTOS / ESTOQUE
+// ════════════════════════════════════════════════════════
+function carregarProdutos() {
+  db.ref('produtos').on('value', snap => {
+    produtosCache = snap.val() || {};
+    renderProdutos();
+    renderCategoriasChips();
+    atualizarDashboard();
+    atualizarSelectProdutos();
+    document.getElementById('dash-produtos').textContent = Object.keys(produtosCache).length;
+  });
+}
+
+function renderProdutos() {
+  const container = document.getElementById('lista-produtos');
+  const busca = document.getElementById('busca-estoque').value.toLowerCase();
+  let itens = Object.entries(produtosCache);
+
+  if (categoriaAtiva !== 'todos') {
+    itens = itens.filter(([,p]) => (p.categoria||'').toLowerCase() === categoriaAtiva.toLowerCase());
+  }
+  if (busca) {
+    itens = itens.filter(([,p]) => p.nome.toLowerCase().includes(busca) || (p.categoria||'').toLowerCase().includes(busca));
+  }
+
+  if (itens.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><p>Nenhum produto encontrado</p></div>';
+    return;
+  }
+
+  container.innerHTML = itens.map(([id, p]) => {
+    const estoqueMin = p.estoqueMin || 5;
+    const stockClass = p.estoque === 0 ? 'zero' : p.estoque <= estoqueMin ? 'low' : 'ok';
+    const margem = p.custo > 0 ? Math.round(((p.preco - p.custo) / p.custo) * 100) : 0;
+    return `
+    <div class="product-item" onclick="verProduto('${id}')">
+      <div class="product-icon">${p.emoji || '📦'}</div>
+      <div class="product-info">
+        <div class="product-name">${p.nome} ${p.codigo ? `<span style="font-size:0.68rem;color:var(--text2);font-weight:400">${p.codigo}</span>` : ''}</div>
+        <div class="product-cat">${p.loja || p.categoria || 'Sem categoria'} · Margem ${margem}%</div>
+        <div class="product-prices">
+          <div class="product-price custo">Custo: <span>${fmtMoeda(p.custo)}</span></div>
+          <div class="product-price venda">Venda: <span>${fmtMoeda(p.preco)}</span></div>
+        </div>
+      </div>
+      <div class="product-right">
+        <div class="stock-badge ${stockClass}">${p.estoque}</div>
+        <div style="font-size:0.65rem;color:var(--text2);margin-top:4px">em estoque</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCategoriasChips() {
+  const categorias = [...new Set(Object.values(produtosCache).map(p => p.categoria).filter(Boolean))];
+  const chips = document.getElementById('chips-categorias');
+  chips.innerHTML = `<div class="chip ${categoriaAtiva==='todos'?'active':''}" onclick="filtrarCategoria('todos',this)">Todos</div>` +
+    categorias.map(c => `<div class="chip ${categoriaAtiva===c?'active':''}" onclick="filtrarCategoria('${c}',this)">${c}</div>`).join('');
+}
+
+function filtrarCategoria(cat, el) {
+  categoriaAtiva = cat;
+  document.querySelectorAll('#chips-categorias .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderProdutos();
+}
+
+function filtrarProdutos() { renderProdutos(); }
+
+function abrirModalProduto(id) {
+  editandoProdutoId = id || null;
+  const title = document.getElementById('modal-produto-title');
+  if (id && produtosCache[id]) {
+    const p = produtosCache[id];
+    title.textContent = '✏️ Editar Produto';
+    document.getElementById('p-codigo').value = p.codigo || '';
+    document.getElementById('p-cod-original').value = p.codOriginal || '';
+    document.getElementById('p-nome').value = p.nome || '';
+    document.getElementById('p-loja').value = p.loja || 'Talismã';
+    document.getElementById('p-categoria').value = p.categoria || '';
+    document.getElementById('p-emoji').value = p.emoji || '';
+    document.getElementById('p-preco-original').value = p.precoOriginal || '';
+    document.getElementById('p-custo').value = p.custo || '';
+    document.getElementById('p-preco').value = p.preco || '';
+    document.getElementById('p-estoque').value = p.estoque || 0;
+    document.getElementById('p-estoque-min').value = p.estoqueMin || 3;
+    document.getElementById('p-descricao').value = p.descricao || '';
+  } else {
+    title.textContent = '📦 Novo Produto';
+    ['p-codigo','p-cod-original','p-nome','p-categoria','p-emoji','p-preco-original','p-custo','p-preco','p-descricao'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('p-loja').value = 'Talismã';
+    document.getElementById('p-estoque').value = 0;
+    document.getElementById('p-estoque-min').value = 3;
+  }
+  fecharModal('modal-detalhe-produto');
+  document.getElementById('modal-produto').classList.add('active');
+}
+
+async function salvarProduto() {
+  const nome = document.getElementById('p-nome').value.trim();
+  const custo = parseFloat(document.getElementById('p-custo').value);
+  const preco = parseFloat(document.getElementById('p-preco').value);
+  const estoque = parseInt(document.getElementById('p-estoque').value) || 0;
+
+  if (!nome || isNaN(custo) || isNaN(preco)) {
+    showToast('⚠️ Preencha nome, custo e preço de venda'); return;
+  }
+
+  const dados = {
+    codigo: document.getElementById('p-codigo').value.trim(),
+    codOriginal: document.getElementById('p-cod-original').value.trim(),
+    nome,
+    loja: document.getElementById('p-loja').value,
+    categoria: document.getElementById('p-categoria').value.trim() || 'Geral',
+    emoji: document.getElementById('p-emoji').value.trim() || '💍',
+    precoOriginal: parseFloat(document.getElementById('p-preco-original').value) || 0,
+    custo, preco, estoque,
+    estoqueMin: parseInt(document.getElementById('p-estoque-min').value) || 3,
+    descricao: document.getElementById('p-descricao').value.trim(),
+    updatedAt: Date.now()
+  };
+
+  try {
+    if (editandoProdutoId) {
+      await db.ref(`produtos/${editandoProdutoId}`).update(dados);
+      showToast('✅ Produto atualizado!');
+    } else {
+      dados.createdAt = Date.now();
+      await db.ref('produtos').push(dados);
+      showToast('✅ Produto cadastrado!');
+    }
+    fecharModal('modal-produto');
+  } catch(e) {
+    showToast('❌ Erro ao salvar: ' + e.message);
+  }
+}
+
+function verProduto(id) {
+  const p = produtosCache[id];
+  if (!p) return;
+  const margem = p.custo > 0 ? ((p.preco - p.custo) / p.custo * 100).toFixed(1) : 0;
+  const lucroUnit = (p.preco - p.custo).toFixed(2);
+  const estoqueMin = p.estoqueMin || 5;
+  const stockClass = p.estoque === 0 ? 'zero' : p.estoque <= estoqueMin ? 'low' : 'ok';
+  document.getElementById('detalhe-produto-content').innerHTML = `
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:3rem">${p.emoji||'📦'}</div>
+      <div style="font-size:1.1rem;font-weight:800;margin-top:8px">${p.nome}</div>
+      <div style="font-size:0.8rem;color:var(--text2)">${p.categoria||'Sem categoria'}</div>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px">
+      <div class="card" style="margin:0;text-align:center">
+        <div class="card-title">Preço de Custo</div>
+        <div class="card-val" style="font-size:1.2rem">${fmtMoeda(p.custo)}</div>
+      </div>
+      <div class="card" style="margin:0;text-align:center">
+        <div class="card-title">Preço de Venda</div>
+        <div class="card-val green" style="font-size:1.2rem">${fmtMoeda(p.preco)}</div>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-bottom:12px">
+      <div class="card" style="margin:0;text-align:center">
+        <div class="card-title">Estoque</div>
+        <div class="stock-badge ${stockClass}" style="margin:4px auto;display:table">${p.estoque}</div>
+      </div>
+      <div class="card" style="margin:0;text-align:center">
+        <div class="card-title">Margem</div>
+        <div class="card-val purple" style="font-size:1.1rem">${margem}%</div>
+      </div>
+      <div class="card" style="margin:0;text-align:center">
+        <div class="card-title">Lucro/un</div>
+        <div class="card-val green" style="font-size:1rem">${fmtMoeda(lucroUnit)}</div>
+      </div>
+    </div>
+    ${p.descricao ? `<div style="font-size:0.82rem;color:var(--text2);margin-bottom:12px">${p.descricao}</div>` : ''}
+    <div style="margin-bottom:12px">
+      <label class="inp-label">Ajustar Estoque</label>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="qty-btn minus" style="width:36px;height:36px" onclick="ajustarEstoque('${id}',-1)">−</button>
+        <span style="font-size:1.1rem;font-weight:800;min-width:40px;text-align:center" id="estoque-atual-${id}">${p.estoque}</span>
+        <button class="qty-btn plus" style="width:36px;height:36px" onclick="ajustarEstoque('${id}',1)">+</button>
+        <input class="inp" type="number" id="estoque-novo-${id}" placeholder="Qty específica" style="flex:1">
+        <button class="btn btn-primary btn-sm" onclick="setEstoque('${id}')">Salvar</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('btn-editar-produto').onclick = () => abrirModalProduto(id);
+  document.getElementById('btn-excluir-produto').onclick = () => excluirProduto(id, p.nome);
+  document.getElementById('modal-detalhe-produto').classList.add('active');
+}
+
+async function ajustarEstoque(id, delta) {
+  const p = produtosCache[id];
+  const novoEstoque = Math.max(0, (p.estoque||0) + delta);
+  await db.ref(`produtos/${id}/estoque`).set(novoEstoque);
+  document.getElementById(`estoque-atual-${id}`).textContent = novoEstoque;
+}
+
+async function setEstoque(id) {
+  const val = parseInt(document.getElementById(`estoque-novo-${id}`).value);
+  if (isNaN(val) || val < 0) return;
+  await db.ref(`produtos/${id}/estoque`).set(val);
+  document.getElementById(`estoque-atual-${id}`).textContent = val;
+  document.getElementById(`estoque-novo-${id}`).value = '';
+  showToast('✅ Estoque atualizado!');
+}
+
+async function excluirProduto(id, nome) {
+  if (!confirm(`Excluir "${nome}"? Esta ação não pode ser desfeita.`)) return;
+  await db.ref(`produtos/${id}`).remove();
+  fecharModal('modal-detalhe-produto');
+  showToast('🗑️ Produto excluído');
+}
+
+// ════════════════════════════════════════════════════════
+// CLIENTES
+// ════════════════════════════════════════════════════════
+function carregarClientes() {
+  db.ref('clientes').on('value', snap => {
+    clientesCache = snap.val() || {};
+    renderClientes();
+    atualizarSelectClientes();
+  });
+}
+
+function renderClientes() {
+  const container = document.getElementById('lista-clientes');
+  const busca = document.getElementById('busca-clientes').value.toLowerCase();
+  let itens = Object.entries(clientesCache);
+  if (busca) {
+    itens = itens.filter(([,c]) =>
+      c.nome.toLowerCase().includes(busca) ||
+      (c.telefone||'').includes(busca) ||
+      (c.email||'').toLowerCase().includes(busca)
+    );
+  }
+  if (itens.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>Nenhum cliente encontrado</p></div>';
+    return;
+  }
+  itens.sort(([,a],[,b]) => (b.totalGasto||0) - (a.totalGasto||0));
+  container.innerHTML = itens.map(([id, c]) => `
+    <div class="cliente-item">
+      <div class="cliente-avatar">${(c.nome||'?')[0].toUpperCase()}</div>
+      <div class="cliente-info">
+        <div class="cliente-nome">${c.nome}</div>
+        <div class="cliente-tel">${c.telefone||'Sem telefone'}</div>
+        <div class="cliente-gasto">Total gasto: ${fmtMoeda(c.totalGasto||0)}</div>
+      </div>
+      <div class="cliente-actions">
+        ${c.telefone ? `<a href="https://wa.me/55${c.telefone.replace(/\D/g,'')}" target="_blank" class="btn btn-green btn-sm">💬</a>` : ''}
+        <button class="btn btn-outline btn-sm" onclick="editarCliente('${id}')">✏️</button>
+        <button class="btn btn-red btn-sm" onclick="excluirCliente('${id}','${c.nome}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filtrarClientes() { renderClientes(); }
+
+function abrirModalCliente(id) {
+  editandoClienteId = id || null;
+  const title = document.getElementById('modal-cliente-title');
+  if (id && clientesCache[id]) {
+    const c = clientesCache[id];
+    title.textContent = '✏️ Editar Cliente';
+    document.getElementById('c-nome').value = c.nome || '';
+    document.getElementById('c-telefone').value = c.telefone || '';
+    document.getElementById('c-email').value = c.email || '';
+    document.getElementById('c-obs').value = c.obs || '';
+  } else {
+    title.textContent = '👤 Novo Cliente';
+    ['c-nome','c-telefone','c-email','c-obs'].forEach(id => document.getElementById(id).value = '');
+  }
+  document.getElementById('modal-cliente').classList.add('active');
+}
+
+function editarCliente(id) { abrirModalCliente(id); }
+
+async function salvarCliente() {
+  const nome = document.getElementById('c-nome').value.trim();
+  if (!nome) { showToast('⚠️ Informe o nome do cliente'); return; }
+  const dados = {
+    nome,
+    telefone: document.getElementById('c-telefone').value.trim(),
+    email: document.getElementById('c-email').value.trim(),
+    obs: document.getElementById('c-obs').value.trim(),
+    updatedAt: Date.now()
+  };
+  try {
+    if (editandoClienteId) {
+      await db.ref(`clientes/${editandoClienteId}`).update(dados);
+      showToast('✅ Cliente atualizado!');
+    } else {
+      dados.totalGasto = 0;
+      dados.createdAt = Date.now();
+      await db.ref('clientes').push(dados);
+      showToast('✅ Cliente cadastrado!');
+    }
+    fecharModal('modal-cliente');
+  } catch(e) {
+    showToast('❌ Erro: ' + e.message);
+  }
+}
+
+async function excluirCliente(id, nome) {
+  if (!confirm(`Excluir "${nome}"?`)) return;
+  await db.ref(`clientes/${id}`).remove();
+  showToast('🗑️ Cliente excluído');
+}
+
+function atualizarSelectClientes() {
+  const sel = document.getElementById('v-cliente');
+  const atual = sel.value;
+  sel.innerHTML = '<option value="">Selecionar cliente (opcional)</option>' +
+    Object.entries(clientesCache).map(([id,c]) =>
+      `<option value="${id}">${c.nome}</option>`
+    ).join('');
+  if (atual) sel.value = atual;
+}
+
+// ════════════════════════════════════════════════════════
+// VENDAS
+// ════════════════════════════════════════════════════════
+function carregarVendas() {
+  db.ref('vendas').on('value', snap => {
+    vendasCache = snap.val() || {};
+    renderVendas();
+    atualizarDashboard();
+  });
+}
+
+function atualizarSelectProdutos() {
+  const sel = document.getElementById('v-produto-sel');
+  const atual = sel.value;
+  sel.innerHTML = '<option value="">Escolher produto...</option>' +
+    Object.entries(produtosCache)
+      .filter(([,p]) => p.estoque > 0)
+      .map(([id,p]) => `<option value="${id}">${p.emoji||'📦'} ${p.nome} (${p.estoque} em estoque) - ${fmtMoeda(p.preco)}</option>`)
+      .join('');
+  if (atual) sel.value = atual;
+}
+
+function abrirModalVenda() {
+  vendaItens = [];
+  document.getElementById('venda-itens-lista').innerHTML = '';
+  document.getElementById('v-desconto').value = '';
+  document.getElementById('v-obs').value = '';
+  document.getElementById('v-cliente').value = '';
+  document.getElementById('v-produto-sel').value = '';
+  document.getElementById('v-status').value = 'Pago';
+  document.getElementById('venda-total-bar').style.display = 'none';
+  document.getElementById('modal-venda').classList.add('active');
+}
+
+function adicionarItemVenda() {
+  const sel = document.getElementById('v-produto-sel');
+  const prodId = sel.value;
+  if (!prodId) { showToast('⚠️ Selecione um produto'); return; }
+  const prod = produtosCache[prodId];
+  const existente = vendaItens.find(i => i.prodId === prodId);
+  if (existente) {
+    if (existente.qty >= prod.estoque) { showToast('⚠️ Estoque insuficiente'); return; }
+    existente.qty++;
+  } else {
+    vendaItens.push({ prodId, nome: prod.nome, preco: prod.preco, custo: prod.custo, qty: 1, maxQty: prod.estoque });
+  }
+  renderVendaItens();
+  calcularTotalVenda();
+}
+
+function alterarQtyItem(prodId, delta) {
+  const item = vendaItens.find(i => i.prodId === prodId);
+  if (!item) return;
+  item.qty = Math.max(1, Math.min(item.qty + delta, item.maxQty));
+  renderVendaItens();
+  calcularTotalVenda();
+}
+
+function removerItemVenda(prodId) {
+  vendaItens = vendaItens.filter(i => i.prodId !== prodId);
+  renderVendaItens();
+  calcularTotalVenda();
+}
+
+function renderVendaItens() {
+  const container = document.getElementById('venda-itens-lista');
+  if (vendaItens.length === 0) { container.innerHTML = ''; return; }
+  container.innerHTML = vendaItens.map(item => `
+    <div class="venda-item-row">
+      <div class="venda-item-name">${item.nome}</div>
+      <div class="qty-controls">
+        <button class="qty-btn minus" onclick="alterarQtyItem('${item.prodId}',-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn plus" onclick="alterarQtyItem('${item.prodId}',1)">+</button>
+      </div>
+      <div class="venda-item-total">${fmtMoeda(item.preco * item.qty)}</div>
+      <button class="remove-item" onclick="removerItemVenda('${item.prodId}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function calcularTotalVenda() {
+  const desconto = parseFloat(document.getElementById('v-desconto').value) || 0;
+  const totalBruto = vendaItens.reduce((s, i) => s + i.preco * i.qty, 0);
+  const total = Math.max(0, totalBruto - desconto);
+  const custo = vendaItens.reduce((s, i) => s + i.custo * i.qty, 0);
+  const lucro = total - custo;
+  const margem = total > 0 ? (lucro / total * 100).toFixed(1) : 0;
+
+  if (vendaItens.length > 0) {
+    document.getElementById('venda-total-bar').style.display = 'flex';
+    document.getElementById('v-total-val').textContent = fmtMoeda(total);
+    document.getElementById('v-lucro-val').textContent = `Lucro: ${fmtMoeda(lucro)}`;
+    document.getElementById('v-margem-val').textContent = `${margem}%`;
+  } else {
+    document.getElementById('venda-total-bar').style.display = 'none';
+  }
+}
+
+async function registrarVenda() {
+  if (vendaItens.length === 0) { showToast('⚠️ Adicione ao menos um produto'); return; }
+  const desconto = parseFloat(document.getElementById('v-desconto').value) || 0;
+  const totalBruto = vendaItens.reduce((s, i) => s + i.preco * i.qty, 0);
+  const total = Math.max(0, totalBruto - desconto);
+  const custo = vendaItens.reduce((s, i) => s + i.custo * i.qty, 0);
+  const lucro = total - custo;
+  const clienteId = document.getElementById('v-cliente').value;
+
+  const venda = {
+    data: Date.now(),
+    clienteId: clienteId || null,
+    clienteNome: clienteId ? (clientesCache[clienteId]?.nome || '') : 'Avulso',
+    itens: vendaItens.map(i => ({ prodId: i.prodId, nome: i.nome, qty: i.qty, preco: i.preco, custo: i.custo })),
+    totalBruto, desconto, total, custo, lucro,
+    pagamento: document.getElementById('v-pagamento').value,
+    status: document.getElementById('v-status').value,
+    obs: document.getElementById('v-obs').value.trim()
+  };
+
+  try {
+    await db.ref('vendas').push(venda);
+    // Baixar estoque
+    for (const item of vendaItens) {
+      const novoEstoque = Math.max(0, (produtosCache[item.prodId]?.estoque || 0) - item.qty);
+      await db.ref(`produtos/${item.prodId}/estoque`).set(novoEstoque);
+    }
+    // Atualizar total gasto do cliente
+    if (clienteId) {
+      const clienteAtual = clientesCache[clienteId];
+      await db.ref(`clientes/${clienteId}/totalGasto`).set((clienteAtual?.totalGasto || 0) + total);
+    }
+    fecharModal('modal-venda');
+    showToast(`✅ Venda registrada! ${fmtMoeda(total)}`);
+  } catch(e) {
+    showToast('❌ Erro ao registrar: ' + e.message);
+  }
+}
+
+function renderVendas() {
+  const container = document.getElementById('lista-vendas');
+  let itens = Object.entries(vendasCache).sort(([,a],[,b]) => b.data - a.data);
+
+  const agora = new Date();
+  const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime();
+  const semanaAtras = hoje - 7 * 24 * 60 * 60 * 1000;
+  const mesAtras = new Date(agora.getFullYear(), agora.getMonth(), 1).getTime();
+
+  if (filtroVenda === 'hoje') itens = itens.filter(([,v]) => v.data >= hoje);
+  else if (filtroVenda === 'semana') itens = itens.filter(([,v]) => v.data >= semanaAtras);
+  else if (filtroVenda === 'mes') itens = itens.filter(([,v]) => v.data >= mesAtras);
+
+  if (itens.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🛍️</div><p>Nenhuma venda no período</p></div>';
+    return;
+  }
+  container.innerHTML = itens.map(([id, v]) => `
+    <div class="sale-item">
+      <div class="sale-header">
+        <div>
+          <div class="sale-cliente">${v.clienteNome || 'Avulso'}</div>
+          <div class="sale-data">${fmtData(v.data)}</div>
+          <div style="display:flex;gap:6px;align-items:center;margin-top:4px">
+            <div class="sale-pagamento">${v.pagamento}</div>
+            <div class="sale-pagamento" style="${v.status==='Pago'?'background:var(--green-light);color:var(--green)':v.status==='Fiado'?'background:#fef3c7;color:#d97706':'background:var(--red-light);color:var(--red)'}">${v.status||'Pago'}</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="sale-total">${fmtMoeda(v.total)}</div>
+          <div class="sale-lucro">💰 ${fmtMoeda(v.lucro)}</div>
+          ${v.desconto > 0 ? `<div style="font-size:0.7rem;color:var(--text2)">Desconto: ${fmtMoeda(v.desconto)}</div>` : ''}
+        </div>
+      </div>
+      <div class="sale-items-list">
+        ${(v.itens||[]).map(i => `
+          <div class="sale-product-row">
+            <span>${i.nome} × ${i.qty}</span>
+            <span>${fmtMoeda(i.preco * i.qty)}</span>
+          </div>
+        `).join('')}
+      </div>
+      ${v.obs ? `<div style="font-size:0.75rem;color:var(--text2);margin-top:6px;font-style:italic">"${v.obs}"</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function filtrarVendas(periodo, el) {
+  filtroVenda = periodo;
+  document.querySelectorAll('#page-vendas .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderVendas();
+}
+
+// ════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════
+function atualizarDashboard() {
+  const agora = new Date();
+  const mesInicio = new Date(agora.getFullYear(), agora.getMonth(), 1).getTime();
+  const vendasMes = Object.values(vendasCache).filter(v => v.data >= mesInicio);
+
+  const faturamento = vendasMes.reduce((s, v) => s + (v.total||0), 0);
+  const lucro = vendasMes.reduce((s, v) => s + (v.lucro||0), 0);
+  const ticket = vendasMes.length > 0 ? faturamento / vendasMes.length : 0;
+  const margem = faturamento > 0 ? (lucro / faturamento * 100).toFixed(1) : 0;
+
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  document.getElementById('dash-periodo').textContent = `${meses[agora.getMonth()]} ${agora.getFullYear()}`;
+  document.getElementById('dash-faturamento').textContent = fmtMoeda(faturamento);
+  document.getElementById('dash-lucro').textContent = fmtMoeda(lucro);
+  document.getElementById('dash-nvendas').textContent = vendasMes.length;
+  document.getElementById('dash-ticket').textContent = fmtMoeda(ticket);
+  document.getElementById('dash-margem').textContent = `${margem}%`;
+
+  // Alertas de estoque baixo
+  const alertas = Object.values(produtosCache).filter(p => p.estoque <= (p.estoqueMin||5));
+  const alertSection = document.getElementById('dash-alertas-section');
+  if (alertas.length > 0) {
+    alertSection.style.display = 'block';
+    document.getElementById('dash-alertas').innerHTML = alertas.map(p => `
+      <div class="alert-item">
+        <span class="alert-icon">${p.emoji||'📦'}</span>
+        <p><strong>${p.nome}</strong> — ${p.estoque === 0 ? 'SEM ESTOQUE' : `só ${p.estoque} restante(s)`}</p>
+      </div>
+    `).join('');
+  } else {
+    alertSection.style.display = 'none';
+  }
+
+  // Últimas vendas
+  const ultimas = Object.values(vendasCache).sort((a,b) => b.data - a.data).slice(0, 5);
+  const ultiEl = document.getElementById('dash-ultimas-vendas');
+  if (ultimas.length === 0) {
+    ultiEl.innerHTML = '<div class="empty-state"><div class="empty-icon">🛍️</div><p>Nenhuma venda ainda</p></div>';
+  } else {
+    ultiEl.innerHTML = ultimas.map(v => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-size:0.85rem;font-weight:700">${v.clienteNome||'Avulso'}</div>
+          <div style="font-size:0.72rem;color:var(--text2)">${fmtData(v.data)} · ${v.pagamento}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:0.85rem;font-weight:700;color:var(--green)">${fmtMoeda(v.total)}</div>
+          <div style="font-size:0.7rem;color:var(--purple)">+${fmtMoeda(v.lucro)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// RELATÓRIOS
+// ════════════════════════════════════════════════════════
+function setPeriodo(p, el) {
+  periodoRelatorio = p;
+  document.querySelectorAll('.periodo-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderRelatorios();
+}
+
+function renderRelatorios() {
+  const agora = new Date();
+  const agora7dias = agora.getTime() - 7 * 24 * 60 * 60 * 1000;
+  const mes30 = agora.getTime() - 30 * 24 * 60 * 60 * 1000;
+
+  let vendas = Object.values(vendasCache);
+  if (periodoRelatorio === 'semana') vendas = vendas.filter(v => v.data >= agora7dias);
+  else if (periodoRelatorio === 'mes') vendas = vendas.filter(v => v.data >= mes30);
+
+  const faturamento = vendas.reduce((s,v) => s + (v.total||0), 0);
+  const lucro = vendas.reduce((s,v) => s + (v.lucro||0), 0);
+  const custo = vendas.reduce((s,v) => s + (v.custo||0), 0);
+  const margem = faturamento > 0 ? (lucro/faturamento*100).toFixed(1) : 0;
+
+  document.getElementById('rel-faturamento').textContent = fmtMoeda(faturamento);
+  document.getElementById('rel-lucro').textContent = fmtMoeda(lucro);
+  document.getElementById('rel-custo').textContent = fmtMoeda(custo);
+  document.getElementById('rel-margem').textContent = `${margem}%`;
+
+  // Por forma de pagamento
+  const pagamentos = {};
+  vendas.forEach(v => { pagamentos[v.pagamento] = (pagamentos[v.pagamento]||0) + v.total; });
+  const pagTotal = Object.values(pagamentos).reduce((s,v) => s+v, 0);
+  document.getElementById('rel-pagamentos').innerHTML = Object.entries(pagamentos)
+    .sort(([,a],[,b]) => b-a)
+    .map(([pag, val]) => {
+      const pct = pagTotal > 0 ? (val/pagTotal*100).toFixed(1) : 0;
+      return `
+      <div class="chart-bar-row">
+        <div class="chart-bar-label">${pag}</div>
+        <div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:${pct}%"></div></div>
+        <div class="chart-bar-val">${fmtMoeda(val)}</div>
+      </div>`;
+    }).join('') || '<div style="font-size:0.8rem;color:var(--text2)">Sem dados</div>';
+
+  // Top produtos
+  const prodCount = {};
+  vendas.forEach(v => (v.itens||[]).forEach(i => {
+    if (!prodCount[i.nome]) prodCount[i.nome] = { qty: 0, total: 0, lucro: 0 };
+    prodCount[i.nome].qty += i.qty;
+    prodCount[i.nome].total += i.preco * i.qty;
+    prodCount[i.nome].lucro += (i.preco - i.custo) * i.qty;
+  }));
+
+  const tops = Object.entries(prodCount).sort(([,a],[,b]) => b.total - a.total).slice(0, 8);
+  const topTotal = tops.length > 0 ? tops[0][1].total : 1;
+
+  document.getElementById('rel-top-produtos').innerHTML = tops.length === 0
+    ? '<div class="empty-state" style="padding:16px"><p>Sem dados no período</p></div>'
+    : tops.map(([nome, d]) => `
+      <div class="chart-bar-row">
+        <div class="chart-bar-label">${nome}</div>
+        <div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:${(d.total/topTotal*100).toFixed(0)}%"></div></div>
+        <div class="chart-bar-val">${fmtMoeda(d.total)}</div>
+      </div>
+    `).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════
+function fecharModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+function showToast(msg, dur = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+function fmtMoeda(val) {
+  return 'R$ ' + Number(val||0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtData(ts) {
+  const d = new Date(ts);
+  const dia = String(d.getDate()).padStart(2,'0');
+  const mes = String(d.getMonth()+1).padStart(2,'0');
+  const h = String(d.getHours()).padStart(2,'0');
+  const m = String(d.getMinutes()).padStart(2,'0');
+  return `${dia}/${mes} às ${h}:${m}`;
+}
+
+// ════════════════════════════════════════════════════════
+// IMPORTAÇÃO DE DADOS INICIAIS (Planilha Use Cosmic)
+// ════════════════════════════════════════════════════════
+const SEED_PRODUTOS = [
+  {codigo:'CO0001',codOriginal:'159643',nome:'Medalha São Bento',loja:'Talismã',categoria:'Medalha',emoji:'🏅',precoOriginal:34.90,custo:20.94,preco:40.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0002',codOriginal:'148621',nome:'Anel Deusa',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:31.90,custo:19.14,preco:40.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0003',codOriginal:'156962',nome:'Anel NC-AN',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:31.90,custo:19.14,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0004',codOriginal:'140121',nome:'AN-FAB',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:24.90,custo:14.94,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0005',codOriginal:'159682',nome:'AN-FASH',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:35.90,custo:21.54,preco:45.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0006',codOriginal:'159280',nome:'AN-FASH-M',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:17.90,custo:10.74,preco:30.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0007',codOriginal:'156732',nome:'GA-DEUSA',loja:'Talismã',categoria:'Gargantilha',emoji:'📿',precoOriginal:23.90,custo:14.34,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0008',codOriginal:'114501',nome:'BR-YS',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:8.90,custo:5.34,preco:15.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0009',codOriginal:'154787',nome:'BR-ZAR',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:14.90,custo:8.94,preco:20.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0010',codOriginal:'158245',nome:'AR-YS',loja:'Talismã',categoria:'Aro',emoji:'⭕',precoOriginal:18.90,custo:11.34,preco:25.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0011',codOriginal:'114501',nome:'BR-YB',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:8.90,custo:5.34,preco:15.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0012',codOriginal:'158344',nome:'BR-JB',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:31.90,custo:19.14,preco:45.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0013',codOriginal:'158801',nome:'BR-FASH',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:21.90,custo:13.14,preco:25.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0014',codOriginal:'154572',nome:'BR-ZAR',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:15.90,custo:9.54,preco:16.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0015',codOriginal:'153344',nome:'BR-YS',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:15.90,custo:9.54,preco:16.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0016',codOriginal:'155470',nome:'AR-JSL',loja:'Talismã',categoria:'Aro',emoji:'⭕',precoOriginal:22.90,custo:13.74,preco:25.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0017',codOriginal:'159626',nome:'PU-IZA',loja:'Talismã',categoria:'Pulseira',emoji:'💛',precoOriginal:23.90,custo:14.34,preco:30.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0018',codOriginal:'158068',nome:'GA-YS',loja:'Talismã',categoria:'Gargantilha',emoji:'📿',precoOriginal:26.90,custo:16.14,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0019',codOriginal:'136014',nome:'CO-YS',loja:'Talismã',categoria:'Colar',emoji:'📿',precoOriginal:18.90,custo:11.34,preco:20.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0020',codOriginal:'159623',nome:'GA-NC',loja:'Talismã',categoria:'Gargantilha',emoji:'📿',precoOriginal:34.90,custo:20.94,preco:45.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0021',codOriginal:'7077',nome:'Brinco BF',loja:'Resiliência Bijoux',categoria:'Brinco',emoji:'✨',precoOriginal:7.00,custo:7.00,preco:15.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0022',codOriginal:'25',nome:'Max Bracelete',loja:'Resiliência Bijoux',categoria:'Bracelete',emoji:'✨',precoOriginal:25.00,custo:25.00,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0023',codOriginal:'25',nome:'Max Bracelete Quadrado',loja:'Resiliência Bijoux',categoria:'Bracelete',emoji:'✨',precoOriginal:25.00,custo:25.00,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0024',codOriginal:'5050',nome:'Brinco BF Caracol',loja:'Resiliência Bijoux',categoria:'Brinco',emoji:'✨',precoOriginal:5.50,custo:5.50,preco:10.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0025',codOriginal:'5050',nome:'Brinco BF 2',loja:'Resiliência Bijoux',categoria:'Brinco',emoji:'✨',precoOriginal:5.50,custo:5.50,preco:10.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0026',codOriginal:'7077',nome:'Brinco BF 7',loja:'Resiliência Bijoux',categoria:'Brinco',emoji:'✨',precoOriginal:7.00,custo:7.00,preco:15.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0027',codOriginal:'5050',nome:'Brinco BF 3',loja:'Resiliência Bijoux',categoria:'Brinco',emoji:'✨',precoOriginal:5.50,custo:5.50,preco:10.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0028',codOriginal:'159616',nome:'PU-IZA 83',loja:'Talismã',categoria:'Pulseira',emoji:'💛',precoOriginal:25.90,custo:15.54,preco:30.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0029',codOriginal:'159966',nome:'PU-IZA 84',loja:'Talismã',categoria:'Pulseira',emoji:'💛',precoOriginal:29.90,custo:17.94,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0030',codOriginal:'159623',nome:'GA-NC-P896',loja:'Talismã',categoria:'Gargantilha',emoji:'📿',precoOriginal:34.90,custo:20.94,preco:45.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0039',codOriginal:'156804',nome:'BR-DEUSA-JY1062',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:39.90,custo:23.94,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0040',codOriginal:'159747',nome:'BR-JSL-TEV148',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:21.90,custo:13.14,preco:25.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0041',codOriginal:'138274',nome:'BR YS 19',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:19.90,custo:11.94,preco:20.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0042',codOriginal:'154731',nome:'BR JSL 4113',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:21.90,custo:13.14,preco:30.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0043',codOriginal:'103303',nome:'BR JBL 744',loja:'Talismã',categoria:'Bracelete',emoji:'✨',precoOriginal:12.90,custo:7.74,preco:15.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0044',codOriginal:'152720',nome:'AN FASH 44',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:20.90,custo:12.54,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0045',codOriginal:'160369',nome:'AN FASH 45',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:16.90,custo:10.14,preco:25.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0046',codOriginal:'159021',nome:'AN FASH 46',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:20.90,custo:12.54,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0047',codOriginal:'148620',nome:'AN DEUSA',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:39.90,custo:23.94,preco:50.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0048',codOriginal:'158738',nome:'AN FASH 48',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:21.90,custo:13.14,preco:40.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0049',codOriginal:'160348',nome:'AN FASH 49',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:20.90,custo:12.54,preco:35.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0050',codOriginal:'SEM COD',nome:'Solitário',loja:'Talismã',categoria:'Anel',emoji:'💍',precoOriginal:18.90,custo:11.34,preco:30.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0051',codOriginal:'153441',nome:'CJ DEUSA JY1062',loja:'Talismã',categoria:'Conjunto',emoji:'👑',precoOriginal:72.90,custo:43.74,preco:70.00,estoque:1,estoqueMin:1},
+  {codigo:'CO0052',codOriginal:'152475',nome:'CJ DEUSA',loja:'Talismã',categoria:'Conjunto',emoji:'👑',precoOriginal:53.90,custo:32.34,preco:60.00,estoque:1,estoqueMin:1},
+];
+
+const SEED_CLIENTES = [
+  {nome:'Dora',telefone:'',email:'',totalGasto:35.00},
+  {nome:'Grazy',telefone:'',email:'',totalGasto:60.00},
+  {nome:'Jessica',telefone:'',email:'',totalGasto:65.00},
+  {nome:'Cibelly',telefone:'',email:'',totalGasto:81.00},
+  {nome:'Kyara',telefone:'',email:'',totalGasto:70.00},
+  {nome:'Janaina',telefone:'',email:'',totalGasto:75.00},
+  {nome:'Eduarda',telefone:'',email:'',totalGasto:15.00},
+  {nome:'Valéria',telefone:'',email:'',totalGasto:45.00},
+  {nome:'Karla',telefone:'',email:'',totalGasto:50.00},
+  {nome:'Márcia',telefone:'',email:'',totalGasto:30.00},
+  {nome:'Magna',telefone:'',email:'',totalGasto:60.00},
+  {nome:'Fernanda',telefone:'',email:'',totalGasto:20.00},
+  {nome:'Deni',telefone:'',email:'',totalGasto:95.00},
+  {nome:'Bianca',telefone:'',email:'',totalGasto:15.00},
+];
+
+async function importarDadosIniciais() {
+  if (!db) { showToast('⚠️ Configure o Firebase primeiro'); return; }
+  const statusEl = document.getElementById('import-status');
+  statusEl.style.display = 'block';
+  statusEl.style.color = '#fde68a';
+
+  try {
+    // Verificar se já tem dados
+    const snapProd = await db.ref('produtos').limitToFirst(1).get();
+    if (snapProd.exists()) {
+      statusEl.textContent = '⚠️ Já existem produtos no banco. Limpe antes de reimportar.';
+      statusEl.style.color = '#fca5a5';
+      return;
+    }
+
+    statusEl.textContent = '📦 Importando produtos...';
+    for (const p of SEED_PRODUTOS) {
+      await db.ref('produtos').push({ ...p, createdAt: Date.now(), updatedAt: Date.now() });
+    }
+
+    statusEl.textContent = '👥 Importando clientes...';
+    for (const c of SEED_CLIENTES) {
+      await db.ref('clientes').push({ ...c, obs: '', createdAt: Date.now(), updatedAt: Date.now() });
+    }
+
+    statusEl.textContent = `✅ ${SEED_PRODUTOS.length} produtos e ${SEED_CLIENTES.length} clientes importados!`;
+    statusEl.style.color = '#6ee7b7';
+    showToast('✅ Importação concluída!');
+  } catch(e) {
+    statusEl.textContent = '❌ Erro: ' + e.message;
+    statusEl.style.color = '#fca5a5';
+  }
+}
+
+// Fechar modais clicando fora
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('active'); });
+});
+
+// ════════════════════════════════════════════════════════
+// INICIALIZAÇÃO
+// ════════════════════════════════════════════════════════
+window.addEventListener('load', async () => {
+  if (!iniciarFirebase(FIREBASE_CONFIG)) {
+    showSetup(); return;
+  }
+  // Verificar se senha já foi definida
+  try {
+    const snap = await db.ref('config/senha').get();
+    if (!snap.exists()) {
+      // Primeiro acesso — pedir criação de senha
+      showSetup();
+    } else if (sessionStorage.getItem('cosmic_logged')) {
+      entrarApp();
+    } else {
+      showLogin();
+    }
+  } catch(e) {
+    showLogin();
+  }
+});
+</script>
+</body>
+</html>
